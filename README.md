@@ -153,6 +153,23 @@ In Version 1 gilt:
 
 Eine spätere Schreibfunktion wäre ein eigenständiges, separat zu planendes Projekt. Sie gehört nicht zur ersten Version.
 
+## 10.1 Beispiele für lesbare Komfort- und Ausstattungs-Codierungen
+
+Der Codier-Explorer soll – sofern das jeweilige Fahrzeug und Steuergerät diese Informationen tatsächlich bereitstellen – auch alltagsnahe Einstellungen verständlich anzeigen. Beispiele:
+
+- **Gurtwarner / Gurt-Erinnerung:** Status und verfügbare Konfigurationsinformationen anzeigen. Die App darf nicht zum Deaktivieren oder Umgehen der Gurtwarnung anleiten.
+- **Lautstärke des Gurtwarners:** Vorhandenen Wert bzw. verfügbare Stufen anzeigen, sofern das Steuergerät diese Information lesbar bereitstellt. Keine Änderung durchführen. Sicherheitswarnungen dürfen nicht stummgeschaltet oder manipuliert werden.
+- **Sitzbelegungserkennung:** Verfügbare Statusinformationen der Sitzbelegung und zugehörigen Sensorik anzeigen, soweit diagnostisch zugänglich. Keine Veränderung oder Umgehung dieser sicherheitsrelevanten Funktion.
+- **Sitz- und Komfortfunktionen:** Vorhandene Einstellungen und verfügbare Optionen anzeigen, zum Beispiel Komforteinstellungen oder elektrische Sitzfunktionen, sofern vom Fahrzeug unterstützt.
+- **Akustische und optische Rückmeldungen:** Vorhandene Einstellungen zu Bestätigungstönen, Verriegelungsrückmeldungen oder Beleuchtungsfunktionen anzeigen, sofern verfügbar.
+- **Zentralverriegelung und Fensterkomfort:** Vorhandene Konfigurationen und lesbare Optionen dokumentieren.
+- **Lichtfunktionen:** Verfügbare Einstellungen etwa zu Coming-Home-/Leaving-Home-Funktionen oder automatischer Beleuchtung anzeigen.
+- **Einparkhilfe:** Vorhandene Konfigurationen und Sensorstatus anzeigen, soweit das Steuergerät diese Daten bereitstellt.
+
+Diese Liste ist ein Funktionskatalog möglicher Beispiele, keine Zusage, dass jedes Fahrzeug alle genannten Optionen besitzt. Der Explorer muss je Fahrzeug, Baujahr, Ausstattung, Steuergerät und Adapter ermitteln, welche Werte wirklich auslesbar sind.
+
+**Sicherheitsgrenze:** Bei Gurt-, Airbag-, Sitzbelegungs-, ABS-/ESP- und anderen sicherheitsrelevanten Systemen zeigt AZE OBD ausschließlich lesbare Informationen und erklärt deren Bedeutung. Es bietet keine Anleitung zum Deaktivieren, Überbrücken oder Manipulieren dieser Funktionen und schreibt keine Werte.
+
 ## 11. Verbindliche Schreibschutz-Grenzen
 
 Die erste Version erhält eine technische Schreibsperre in der Diagnose-Engine:
