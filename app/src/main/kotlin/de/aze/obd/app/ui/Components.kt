@@ -229,8 +229,8 @@ fun Gauge(value: Double?, min: Double, max: Double, modifier: Modifier = Modifie
                 style = Stroke(stroke, cap = StrokeCap.Round),
             )
             val angle = Math.toRadians((150.0 + 240.0 * f))
-            val c = Offset(size.width / 2, size.height / 2)
-            val r = d / 2 * 0.72f
+            val c = Offset(size.width / 2, size.height * 0.44f)
+            val r = d / 2 * 0.62f
             drawLine(Color.White, c, Offset(c.x + (r * cos(angle)).toFloat(), c.y + (r * sin(angle)).toFloat()), stroke * 0.35f, StrokeCap.Round)
             drawCircle(Color.White, stroke * 0.45f, c)
         }

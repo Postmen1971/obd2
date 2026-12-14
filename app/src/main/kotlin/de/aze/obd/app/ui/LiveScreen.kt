@@ -259,9 +259,12 @@ private fun GaugeTile(def: PidDef, value: Double?, onClick: () -> Unit) {
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(12.dp), contentAlignment = Alignment.Center) {
             Gauge(value, def.min, def.max, Modifier.fillMaxSize())
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(value?.let { format(def, it) } ?: "–", style = MaterialTheme.typography.headlineSmall)
-                Text(def.unit, style = MaterialTheme.typography.labelMedium)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 26.dp),
+            ) {
+                Text(value?.let { format(def, it) } ?: "–", style = MaterialTheme.typography.headlineMedium)
+                Text(def.unit, style = MaterialTheme.typography.labelMedium, color = def.category.color())
             }
             Text(
                 def.name, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center,
