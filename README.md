@@ -2,6 +2,49 @@
 
 > Projektziel: Eine verständliche, modulare Android-Diagnose-App, die Fahrzeuge und OBD-Adapter erkennt, Fehler erklärt, Live-Daten auswertet und vorhandene Codiermöglichkeiten ausschließlich lesend ermittelt und dokumentiert.
 
+## Stand der Umsetzung – Version 1.0
+
+| Bereich | Stand |
+|---|---|
+| Live-Dashboard (Kacheln, Rundinstrumente, Verlauf, Min/Max, Ansichten zum Filtern) | ✅ |
+| Messfahrt aufnehmen, CSV-Export und Teilen | ✅ (Wiedergabe in der App folgt) |
+| Fehlercodes lesen: gespeichert, ausstehend, permanent + Bereitschaftstests | ✅ |
+| Fehlererklärung (generische Codes nach SAE J2012, Ursachen als Möglichkeiten) | ✅ ~45 Codes, Rest ehrlich als „unbekannt“ |
+| Fehler löschen mit Absicherung (Vorbedingungen, Bericht, Bestätigung, Neu-Auslesen) | ✅ |
+| Diagnose über Live-Werte (Gemisch, Warmlauf, Bordspannung, Zündaussetzer Modus 06) | ✅ |
+| Hybridbatterie-Blockspannungen | ✅ Analyse fertig, echte Toyota-Abfragen folgen im Hybrid-Modul (nur Demo) |
+| Technische Schreibsperre in der Kommunikationsschicht + Befehlsprotokoll | ✅ |
+| Demo-Modus (simuliertes Hybridfahrzeug) | ✅ |
+| App-Update über GitHub Releases | ✅ |
+| Bluetooth Classic (ELM327, OBDLink, vLinker …) | ✅ |
+| Bluetooth LE, USB-C, HSN/TSN, Herstellersteuergeräte, KI-Erklärdienst | geplant |
+
+### Projektaufbau
+
+- `core/` – reines Kotlin ohne Android: Protokoll (ELM327, ISO-TP-Rahmen), `ReadOnlyGuard` (Schreibsperre per Positivliste), PIDs, Fehlercodes, Readiness, Modus 06, Live-Analyse, Lösch-Ablauf, Demo-Simulator, Berichte. Vollständig mit Unit-Tests abgedeckt.
+- `app/` – Android-Oberfläche (Jetpack Compose), Bluetooth-Transport, Updater.
+
+Die Schreibsperre sitzt im Kern: Erlaubt sind nur bekannte Lesedienste. Fehlerlöschen (Modus 04 / 0x14) geht ausschließlich mit einer einmaligen Erlaubnis, die nur der abgesicherte Lösch-Ablauf ausstellen kann. Codieren (0x2E/0x3B), Routinen, Stellgliedtests, Seed/Key und Programmierung werden blockiert und protokolliert.
+
+### Bauen
+
+```
+./gradlew :core:test          # Tests
+./gradlew :app:assembleDebug  # Test-APK
+```
+
+Jeder Push baut automatisch (GitHub Actions → „Build & Test“). Die Test-APK liegt dort unter „Artifacts“.
+
+### Releases & Updates
+
+Einmalig: In GitHub unter *Settings → Secrets and variables → Actions* vier Secrets anlegen:
+`AZE_KEYSTORE_BASE64`, `AZE_KEYSTORE_PASSWORD`, `AZE_KEY_ALIAS`, `AZE_KEY_PASSWORD`.
+Der Signaturschlüssel muss für alle Versionen gleich bleiben – Sicherungskopie gut aufbewahren!
+
+Neue Version: *Actions → Release → Run workflow* → Versionsnummer (z. B. `1.0.1`) und Neuerungen eingeben. Die installierte App findet das Update selbst und installiert es auf Knopfdruck.
+
+---
+
 ## Zielplattform und Geräte
 
 - **Betriebssystem:** Android.

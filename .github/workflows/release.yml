@@ -1,0 +1,64 @@
+name: Release
+
+# Neue Version veröffentlichen: GitHub → Actions → „Release“ → „Run workflow“ → Versionsnummer eingeben.
+# Die App findet das Update danach automatisch.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versionsnummer, z. B. 1.0.1"
+        required: true
+      notes:
+        description: "Was ist neu? (erscheint in der App)"
+        required: false
+        default: "Fehlerbehebungen und Verbesserungen."
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Signatur-Secrets prüfen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AZE_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::Secret AZE_KEYSTORE_BASE64 fehlt. Siehe README, Abschnitt 'Releases & Updates'."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Tests
+        run: ./gradlew :core:test
+
+      - name: Signierte Release-APK bauen
+        env:
+          AZE_KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          AZE_KEYSTORE_PASSWORD: ${{ secrets.AZE_KEYSTORE_PASSWORD }}
+          AZE_KEY_ALIAS: ${{ secrets.AZE_KEY_ALIAS }}
+          AZE_KEY_PASSWORD: ${{ secrets.AZE_KEY_PASSWORD }}
+        run: |
+          ./gradlew :app:assembleRelease \
+            -PappVersionName=${{ inputs.version }} \
+            -PappVersionCode=$((100 + ${{ github.run_number }}))
+          cp app/build/outputs/apk/release/app-release.apk "AZE-OBD-${{ inputs.version }}.apk"
+
+      - name: GitHub-Release veröffentlichen
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ inputs.version }}
+          name: AZE OBD ${{ inputs.version }}
+          body: ${{ inputs.notes }}
+          files: AZE-OBD-${{ inputs.version }}.apk
+          target_commitish: ${{ github.sha }}
