@@ -2,6 +2,16 @@
 
 > Projektziel: Eine verständliche, modulare Android-Diagnose-App, die Fahrzeuge und OBD-Adapter erkennt, Fehler erklärt, Live-Daten auswertet und vorhandene Codiermöglichkeiten ausschließlich lesend ermittelt und dokumentiert.
 
+## Zielplattform und Geräte
+
+- **Betriebssystem:** Android.
+- **Entwicklung:** Native Android-App mit Kotlin.
+- **Geräteklassen:** Android-Smartphones und Android-Tablets.
+- **Tablet-Unterstützung:** Die Oberfläche wird responsiv entwickelt und soll sowohl im Hoch- als auch im Querformat funktionieren. Auf Tablets sollen Dashboard, Steuergeräteübersicht, Live-Diagramme und Fehlerdetails den zusätzlichen Bildschirmplatz sinnvoll nutzen.
+- **Keine festgelegte Tablet-Marke oder ein bestimmtes Modell:** AZE OBD soll nicht an Samsung, Lenovo oder einen anderen Hersteller gebunden sein. Entscheidend sind Android-Kompatibilität, Bluetooth-Unterstützung und – für kabelgebundene Adapter – USB-Host/OTG.
+- **iPhone/iPad:** iOS und iPadOS sind nicht Teil der ersten Entwicklungsstufe.
+- **Android-Mindestversion und konkrete Tablet-Kompatibilitätsliste:** Noch festzulegen und vor Veröffentlichung mit den verwendeten Bluetooth- und USB-OBD-Adaptern praktisch zu testen.
+
 ## 1. Leitprinzipien
 
 - **KI als Erklär- und Analysehilfe:** Die KI erklärt Fehler, Messwerte und technische Zusammenhänge in verständlichem Deutsch. Sie darf keine Messwerte, Fahrzeugdaten oder Diagnoseergebnisse erfinden.
