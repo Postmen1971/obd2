@@ -72,7 +72,7 @@ fun MoreScreen(vm: AppViewModel) {
                                     Text("Demo-Fahrzeug fährt", style = MaterialTheme.typography.titleMedium)
                                     Text("Aus = Zündung an, Motor aus (zum Fehlerlöschen)", style = MaterialTheme.typography.labelMedium)
                                 }
-                                Switch(checked = vm.demoEngineRunning, onCheckedChange = vm::setDemoEngineRunning)
+                                Switch(checked = vm.demoEngineRunning, onCheckedChange = vm::switchDemoEngine)
                             }
                         }
                     }

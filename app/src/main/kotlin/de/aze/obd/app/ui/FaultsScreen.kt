@@ -185,7 +185,7 @@ private fun ClearDialogs(vm: AppViewModel) {
                     if (vm.isDemo) {
                         Spacer(Modifier.height(12.dp))
                         BigButton("Demo: Motor aus, Zündung an", color = StatusColors.Yellow, onClick = {
-                            vm.setDemoEngineRunning(false)
+                            vm.switchDemoEngine(false)
                             vm.beginClear()
                         })
                     }

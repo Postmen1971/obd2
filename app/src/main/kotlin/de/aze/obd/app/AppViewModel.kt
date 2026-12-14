@@ -238,7 +238,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Nur im Demo-Modus: Fahrzeug fahren lassen oder mit „Zündung an, Motor aus“ abstellen. */
-    fun setDemoEngineRunning(running: Boolean) {
+    fun switchDemoEngine(running: Boolean) {
         simulator?.ignitionOnly = !running
         demoEngineRunning = running
     }
