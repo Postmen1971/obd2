@@ -33,6 +33,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -68,6 +70,9 @@ fun LiveScreen(vm: AppViewModel) {
     var detailKey by remember { mutableStateOf<String?>(null) }
     var chooseTiles by remember { mutableStateOf(false) }
     var savedFile by remember { mutableStateOf<java.io.File?>(null) }
+    val gridState = rememberLazyGridState()
+    // Beim Umschalten der Ansicht nach oben springen, sonst bleiben neue Elemente oberhalb verborgen
+    LaunchedEffect(vm.gaugeMode, vm.category) { gridState.scrollToItem(0) }
 
     val categories = listOf<PidCategory?>(null) + PidCategory.entries.filter { c -> vm.supported.any { it.category == c } }
     val tiles = vm.supported.filter { it.key !in vm.hiddenTiles && (vm.category == null || it.category == vm.category) }
@@ -110,7 +115,7 @@ fun LiveScreen(vm: AppViewModel) {
             }
         }
         Text(
-            "Abfragerate: %.1f Durchläufe/s · Quelle: OBD-II Modus 01".format(Locale.GERMANY, vm.updateRateHz),
+            "Aktualisierung: %.1f × pro Sekunde · Quelle: OBD-II Modus 01".format(Locale.GERMANY, vm.updateRateHz),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
@@ -121,6 +126,7 @@ fun LiveScreen(vm: AppViewModel) {
         }
 
         LazyVerticalGrid(
+            state = gridState,
             columns = GridCells.Adaptive(minSize = 165.dp),
             contentPadding = PaddingValues(12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -251,6 +251,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         pollJob?.cancel()
         pollJob = viewModelScope.launch(Dispatchers.IO) {
             var lastEval = 0L
+            var lastCycleStart = 0L
             while (isActive) {
                 val svc = service ?: break
                 val shown = supported.filter { it.key !in hiddenTiles }.map { it.key }.toSet()
@@ -276,7 +277,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val evaluate = now - lastEval > 2000
                 val newFindings = if (evaluate) analyzer.evaluate() else null
                 if (evaluate) lastEval = now
-                val cycleMs = (now - started).coerceAtLeast(1)
+                val cycleMs = if (lastCycleStart == 0L) 0L else (started - lastCycleStart).coerceAtLeast(1)
+                lastCycleStart = started
                 withContext(Dispatchers.Main) {
                     liveValues.putAll(values)
                     for ((k, v) in values) {
@@ -286,7 +288,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     newFindings?.let { findings = it }
                     recordedSamples = recorder?.size() ?: 0
-                    updateRateHz = if (keys.isEmpty()) 0.0 else 1000.0 / cycleMs
+                    updateRateHz = if (keys.isEmpty() || cycleMs == 0L) 0.0 else 1000.0 / cycleMs
                 }
                 // Simulator antwortet sofort – im Demo-Modus etwa wie ein echter Adapter takten.
                 val minCycle = if (isDemo) 500L else 100L

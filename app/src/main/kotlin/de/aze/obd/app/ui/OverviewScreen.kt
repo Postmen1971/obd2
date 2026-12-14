@@ -130,7 +130,7 @@ fun OverviewScreen(vm: AppViewModel) {
                     Spacer(Modifier.height(10.dp))
                     val markers = systems
                         .filter { it.health == Health.FAULT || it.health == Health.WARNING }
-                        .map { CarMarker(it.system.spot().x, it.system.spot().y, shortName.getValue(it.system), it.health.color()) }
+                        .map { CarMarker(it.system.spot().x, it.system.spot().y, shortName.getValue(it.system), it.health.color(), it.system.spot() in CarSpots.BELOW) }
                     CarIllustration(Modifier.fillMaxWidth().padding(top = 18.dp), markers = markers)
                     Text(
                         "Generische Darstellung – Marker zeigen das betroffene System, nicht die genaue Bauteilposition.",

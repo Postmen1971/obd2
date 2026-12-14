@@ -29,16 +29,19 @@ import kotlin.math.sin
  * Markierung auf der Fahrzeuggrafik.
  * Position in Grafik-Koordinaten (0..1000 × 0..420).
  */
-data class CarMarker(val x: Float, val y: Float, val label: String, val color: Color)
+data class CarMarker(val x: Float, val y: Float, val label: String, val color: Color, val labelBelow: Boolean = false)
 
 /** Feste Marker-Positionen für die Systemübersicht (generische Darstellung, kein bestimmtes Modell). */
 object CarSpots {
-    val ENGINE = Offset(230f, 175f)
-    val COOLING = Offset(95f, 235f)
-    val EXHAUST = Offset(905f, 300f)
-    val HYBRID = Offset(600f, 275f)
-    val ELECTRIC = Offset(395f, 255f)
-    val MIXTURE = Offset(330f, 175f)
+    val ENGINE = Offset(230f, 196f)
+    val COOLING = Offset(90f, 262f)
+    val MIXTURE = Offset(365f, 205f)
+    val ELECTRIC = Offset(520f, 250f)
+    val HYBRID = Offset(640f, 282f)
+    val EXHAUST = Offset(912f, 290f)
+
+    /** Beschriftung unter dem Marker, damit sich Nachbarn nicht überdecken. */
+    val BELOW = setOf(COOLING, MIXTURE, HYBRID)
 }
 
 /**
@@ -76,7 +79,7 @@ fun CarIllustration(
                 val h = layout.size.height + 2 * padY
                 var left = c.x - w / 2
                 left = left.coerceIn(0f, size.width - w)
-                val top = (c.y - 26f * s - h - 4f).coerceAtLeast(0f)
+                val top = if (m.labelBelow) (c.y + 26f * s + 4f).coerceAtMost(size.height - h) else (c.y - 26f * s - h - 4f).coerceAtLeast(0f)
                 drawRoundRect(
                     Color(0xE6101A2C), topLeft = Offset(left, top), size = Size(w, h),
                     cornerRadius = androidx.compose.ui.geometry.CornerRadius(h / 2, h / 2),
@@ -198,7 +201,6 @@ private fun DrawScope.drawCar(bodyTop: Color, bodyBottom: Color) {
         moveTo(56f, 236f); cubicTo(80f, 222f, 120f, 216f, 150f, 214f); lineTo(146f, 228f); cubicTo(112f, 232f, 82f, 240f, 60f, 252f); close()
     }
     drawPath(headlight, Brush.horizontalGradient(listOf(Color.White, Color(0xFFBFE9FF))))
-    drawCircle(Color.White.copy(alpha = 0.25f), 38f, Offset(70f, 240f))
     val taillight = Path().apply {
         moveTo(925f, 192f); lineTo(956f, 222f); lineTo(957f, 246f); lineTo(920f, 228f); close()
     }

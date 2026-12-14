@@ -78,6 +78,25 @@ class ScreenshotTest {
     @Config(sdk = [34], qualifiers = "w411dp-h891dp-xxhdpi")
     fun handy() = runAll("handy_")
 
+    /** Ganze Übersichtsseite auf einem Bild (sehr hohes Display). */
+    @Test
+    @Config(sdk = [34], qualifiers = "w411dp-h1900dp-xxhdpi")
+    fun uebersichtKomplett() {
+        val vm = AppViewModel(RuntimeEnvironment.getApplication())
+        compose.setContent { AzeTheme { AppRoot(vm) } }
+        vm.connectDemo()
+        pump(5000)
+        vm.readFaults()
+        pump(1500)
+        vm.runMisfireCheck()
+        pump(1500)
+        shot("lang_uebersicht")
+        vm.screen = Screen.FAULTS
+        pump(800)
+        shot("lang_fehler")
+        vm.disconnect()
+    }
+
     @Test
     @Config(sdk = [34], qualifiers = "w1280dp-h800dp-land-xhdpi")
     fun tablet() = runAll("tablet_")

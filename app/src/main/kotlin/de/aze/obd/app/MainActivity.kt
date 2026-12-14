@@ -62,6 +62,7 @@ internal fun AppRoot(vm: AppViewModel) {
     Box(Modifier.fillMaxSize().background(AppBackground)) {
         Scaffold(
             containerColor = Color.Transparent,
+            contentColor = MaterialTheme.colorScheme.onBackground,
             topBar = {
                 Column {
                     if (connected && vm.isDemo) {
