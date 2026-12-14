@@ -12,6 +12,16 @@
 - **iPhone/iPad:** iOS und iPadOS sind nicht Teil der ersten Entwicklungsstufe.
 - **Android-Mindestversion und konkrete Tablet-Kompatibilitätsliste:** Noch festzulegen und vor Veröffentlichung mit den verwendeten Bluetooth- und USB-OBD-Adaptern praktisch zu testen.
 
+### Bedienung: konsequent für Touchscreens
+
+- Die gesamte App wird für direkte Bedienung mit dem Finger entwickelt – ohne Maus oder Tastatur.
+- Schaltflächen, Menüs, Register und andere Bedienelemente erhalten ausreichend große, gut erreichbare Touch-Flächen und klare Abstände.
+- Texte, Messwerte und Beschriftungen bleiben auf kleinen Smartphone-Displays gut lesbar; keine winzigen Symbole oder eng angeordneten Bedienelemente.
+- Häufig benötigte Funktionen wie Fahrzeugscan, Fehlerübersicht, Live-Daten und Codier-Explorer sind mit wenigen Fingertipps erreichbar.
+- Wichtige Aktionen werden eindeutig beschriftet. Sicherheitsinformationen dürfen nicht nur durch Farbe oder kleine Symbole vermittelt werden.
+- Auf kleinen Displays werden Inhalte sinnvoll untereinander angeordnet und nicht in zu schmale Spalten gedrängt.
+- Die Bedienbarkeit wird auf realen Android-Handys und Tablets mit unterschiedlichen Displaygrößen getestet.
+
 ## 1. Leitprinzipien
 
 - **KI als Erklär- und Analysehilfe:** Die KI erklärt Fehler, Messwerte und technische Zusammenhänge in verständlichem Deutsch. Sie darf keine Messwerte, Fahrzeugdaten oder Diagnoseergebnisse erfinden.
