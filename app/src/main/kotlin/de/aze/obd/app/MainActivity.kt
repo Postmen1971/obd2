@@ -11,10 +11,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.CarRepair
+import androidx.compose.material.icons.filled.Dashboard
+import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -34,6 +37,10 @@ import de.aze.obd.app.ui.FaultsScreen
 import de.aze.obd.app.ui.LiveScreen
 import de.aze.obd.app.ui.MoreScreen
 import de.aze.obd.app.ui.StatusColors
+import de.aze.obd.app.ui.StatusChip
+import de.aze.obd.app.ui.OverviewScreen
+import de.aze.obd.app.ui.AppBackground
+import de.aze.obd.app.ui.Accent
 
 class MainActivity : ComponentActivity() {
 
@@ -50,54 +57,74 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun AppRoot(vm: AppViewModel) {
+internal fun AppRoot(vm: AppViewModel) {
     val connected = vm.connection is Connection.Connected
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            if (connected && vm.isDemo) {
-                Box(
-                    Modifier.fillMaxWidth().background(StatusColors.Yellow).padding(vertical = 8.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("DEMO – keine echten Fahrzeugdaten", color = Color.Black, fontWeight = FontWeight.Bold)
-                }
-            }
-        },
-        bottomBar = {
-            if (connected) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    Screen.entries.forEach { s ->
-                        NavigationBarItem(
-                            selected = vm.screen == s,
-                            onClick = { vm.screen = s },
-                            icon = {
-                                Icon(
-                                    when (s) {
-                                        Screen.LIVE -> Icons.Filled.Home
-                                        Screen.FAULTS -> Icons.Filled.Build
-                                        Screen.ANALYSIS -> Icons.Filled.Search
-                                        Screen.MORE -> Icons.Filled.Menu
-                                    },
-                                    contentDescription = s.label,
-                                )
-                            },
-                            label = { Text(s.label, style = MaterialTheme.typography.labelLarge) },
-                        )
+    Box(Modifier.fillMaxSize().background(AppBackground)) {
+        Scaffold(
+            containerColor = Color.Transparent,
+            topBar = {
+                Column {
+                    if (connected && vm.isDemo) {
+                        Box(
+                            Modifier.fillMaxWidth().background(StatusColors.Yellow).padding(vertical = 6.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text("DEMO – keine echten Fahrzeugdaten", color = Color.Black, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                    if (connected) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(vm.screen.label, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                            StatusChip("Verbunden", StatusColors.Green)
+                        }
                     }
                 }
-            }
-        },
-    ) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding)) {
-            if (!connected) {
-                ConnectScreen(vm)
-            } else {
-                when (vm.screen) {
-                    Screen.LIVE -> LiveScreen(vm)
-                    Screen.FAULTS -> FaultsScreen(vm)
-                    Screen.ANALYSIS -> AnalysisScreen(vm)
-                    Screen.MORE -> MoreScreen(vm)
+            },
+            bottomBar = {
+                if (connected) {
+                    NavigationBar(containerColor = Color(0xFF0D182B), tonalElevation = 0.dp) {
+                        Screen.entries.forEach { s ->
+                            NavigationBarItem(
+                                selected = vm.screen == s,
+                                onClick = { vm.screen = s },
+                                icon = {
+                                    Icon(
+                                        when (s) {
+                                            Screen.OVERVIEW -> Icons.Filled.Dashboard
+                                            Screen.LIVE -> Icons.Filled.Speed
+                                            Screen.FAULTS -> Icons.Filled.CarRepair
+                                            Screen.ANALYSIS -> Icons.Filled.Insights
+                                            Screen.MORE -> Icons.Filled.Menu
+                                        },
+                                        contentDescription = s.label,
+                                    )
+                                },
+                                label = { Text(s.label, style = MaterialTheme.typography.labelMedium, maxLines = 1) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = Color(0xFF00213A),
+                                    indicatorColor = Accent,
+                                    selectedTextColor = Accent,
+                                ),
+                            )
+                        }
+                    }
+                }
+            },
+        ) { padding ->
+            Column(Modifier.fillMaxSize().padding(padding)) {
+                if (!connected) {
+                    ConnectScreen(vm)
+                } else {
+                    when (vm.screen) {
+                        Screen.OVERVIEW -> OverviewScreen(vm)
+                        Screen.LIVE -> LiveScreen(vm)
+                        Screen.FAULTS -> FaultsScreen(vm)
+                        Screen.ANALYSIS -> AnalysisScreen(vm)
+                        Screen.MORE -> MoreScreen(vm)
+                    }
                 }
             }
         }

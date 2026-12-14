@@ -52,7 +52,7 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-enum class Screen(val label: String) { LIVE("Live"), FAULTS("Fehler"), ANALYSIS("Analyse"), MORE("Mehr") }
+enum class Screen(val label: String) { OVERVIEW("Übersicht"), LIVE("Live"), FAULTS("Fehler"), ANALYSIS("Analyse"), MORE("Mehr") }
 
 sealed interface Connection {
     data object Disconnected : Connection
@@ -100,7 +100,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     val updater = Updater(ctx)
 
     // ------------------------------------------------------------------ Zustand für die Oberfläche
-    var screen by mutableStateOf(Screen.LIVE)
+    var screen by mutableStateOf(Screen.OVERVIEW)
     var connection by mutableStateOf<Connection>(Connection.Disconnected)
         private set
     var isDemo by mutableStateOf(false)
@@ -215,7 +215,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 misfireFinding = null
                 hybridFinding = if (demo) LiveAnalyzer.evaluateHybridBlocks(simulator!!.hybridBlockVoltages()) else null
                 connection = Connection.Connected(info, transport.name)
-                screen = Screen.LIVE
+                screen = Screen.OVERVIEW
                 startPolling()
             } catch (e: Exception) {
                 runCatching { transport.close() }

@@ -1,6 +1,21 @@
 package de.aze.obd.app.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.ElectricBolt
+import androidx.compose.material.icons.filled.LocalGasStation
+import androidx.compose.material.icons.filled.ShowChart
+import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Thermostat
+import androidx.compose.material.icons.filled.Tune
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -167,30 +182,58 @@ fun LiveScreen(vm: AppViewModel) {
     }
 }
 
+fun PidCategory.color(): Color = when (this) {
+    PidCategory.ENGINE -> Accent
+    PidCategory.TEMPERATURE -> StatusColors.Yellow
+    PidCategory.ELECTRICAL -> Teal
+    PidCategory.MIXTURE -> Violet
+    PidCategory.HYBRID -> StatusColors.Green
+}
+
+fun pidIcon(def: PidDef): ImageVector = when (def.key) {
+    "rpm", "speed" -> Icons.Filled.Speed
+    "coolant", "iat", "ambient" -> Icons.Filled.Thermostat
+    "voltage" -> Icons.Filled.ElectricBolt
+    "hvsoc" -> Icons.Filled.BatteryChargingFull
+    "fuel" -> Icons.Filled.LocalGasStation
+    "maf", "map", "throttle" -> Icons.Filled.Air
+    "stft1", "ltft1" -> Icons.Filled.Tune
+    else -> Icons.Filled.ShowChart
+}
+
 @Composable
 private fun ValueTile(def: PidDef, vm: AppViewModel, onClick: () -> Unit) {
     val value = vm.liveValues[def.key]
     val series = vm.history[def.key]
-    Card(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 150.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    val color = def.category.color()
+    Box(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(CardBrush)
+            .border(1.dp, CardBorder, RoundedCornerShape(22.dp))
+            .clickable(onClick = onClick)
+            .heightIn(min = 168.dp),
     ) {
         Column(Modifier.padding(14.dp)) {
-            Text(def.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
-            Spacer(Modifier.height(4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconBadge(pidIcon(def), color, size = 34.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(def.name, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+            }
+            Spacer(Modifier.height(8.dp))
             if (value == null) {
                 Text("nicht verfügbar", style = MaterialTheme.typography.titleMedium, color = StatusColors.Grey)
             } else {
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(format(def, value), style = MaterialTheme.typography.displaySmall)
-                    Text(" " + def.unit, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 6.dp))
+                    Text(format(def, value), style = MaterialTheme.typography.displaySmall, maxLines = 1)
+                    Text(" " + def.unit, style = MaterialTheme.typography.titleMedium, color = color, modifier = Modifier.padding(bottom = 6.dp))
                 }
             }
             series?.let {
-                LineChart(it.points.takeLast(60), Modifier.fillMaxWidth().height(34.dp), strokeWidth = 3f)
+                Spacer(Modifier.height(6.dp))
+                LineChart(it.points.takeLast(60), Modifier.fillMaxWidth().height(40.dp), color = color, strokeWidth = 4f, grid = false)
                 Text(
-                    "min ${format(def, it.min)} · max ${format(def, it.max)}",
+                    "min ${format(def, it.min)}  ·  max ${format(def, it.max)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -201,10 +244,12 @@ private fun ValueTile(def: PidDef, vm: AppViewModel, onClick: () -> Unit) {
 
 @Composable
 private fun GaugeTile(def: PidDef, value: Double?, onClick: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    Box(
+        Modifier.fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(CardBrush)
+            .border(1.dp, CardBorder, RoundedCornerShape(22.dp))
+            .clickable(onClick = onClick),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).padding(12.dp), contentAlignment = Alignment.Center) {
             Gauge(value, def.min, def.max, Modifier.fillMaxSize())
@@ -232,7 +277,7 @@ private fun DetailDialog(def: PidDef, vm: AppViewModel, onClose: () -> Unit) {
                 Text(v?.let { "${format(def, it)} ${def.unit}" } ?: "nicht verfügbar", style = MaterialTheme.typography.displaySmall)
                 Spacer(Modifier.height(12.dp))
                 if (series != null && series.points.size > 1) {
-                    LineChart(series.points, Modifier.fillMaxWidth().height(200.dp))
+                    LineChart(series.points, Modifier.fillMaxWidth().height(200.dp), color = def.category.color())
                     Text(
                         "Verlauf der letzten ${series.points.size} Messungen",
                         style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,

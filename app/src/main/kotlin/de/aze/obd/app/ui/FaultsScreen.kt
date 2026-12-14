@@ -32,6 +32,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import de.aze.obd.app.AppViewModel
 import de.aze.obd.app.ClearStep
+import de.aze.obd.app.VehicleSystem
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CarRepair
+import androidx.compose.foundation.layout.width
 import de.aze.obd.core.knowledge.DtcKnowledge
 import de.aze.obd.core.obd.Dtc
 import de.aze.obd.core.obd.DtcKind
@@ -144,6 +148,9 @@ private fun DtcCard(dtc: Dtc) {
     }
     SectionCard(Modifier.clickable { expanded = !expanded }, accent = color) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            val sys = VehicleSystem.entries.firstOrNull { it.matches(dtc.code) }
+            IconBadge(sys?.icon() ?: Icons.Filled.CarRepair, color)
+            Spacer(Modifier.width(12.dp))
             Text(dtc.code, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f))
             StatusChip(dtc.kind.label, color)
         }

@@ -6,7 +6,14 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +22,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -48,8 +59,22 @@ fun ConnectScreen(vm: AppViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.widthIn(max = 640.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text("AZE OBD", style = MaterialTheme.typography.displaySmall)
-            Text("Fahrzeugdiagnose – lesend und verständlich", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column(
+                Modifier.fillMaxWidth()
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(Brush.verticalGradient(listOf(Color(0xFF1A3157), Color(0xFF101C33))))
+                    .border(1.dp, CardBorder, RoundedCornerShape(28.dp))
+                    .padding(20.dp),
+            ) {
+                Text("AZE OBD", style = MaterialTheme.typography.displaySmall)
+                Text("Fahrzeugdiagnose – verständlich erklärt", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                CarIllustration(Modifier.fillMaxWidth().padding(vertical = 12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    StatusChip("Live-Daten", Accent)
+                    StatusChip("Fehler", StatusColors.Red)
+                    StatusChip("Analyse", Violet)
+                }
+            }
 
             when (val c = vm.connection) {
                 is Connection.Connecting -> SectionCard {
@@ -66,7 +91,11 @@ fun ConnectScreen(vm: AppViewModel) {
             }
 
             SectionCard {
-                Text("Mit Adapter verbinden (Bluetooth)", style = MaterialTheme.typography.titleLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Filled.Bluetooth, Accent)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Mit Adapter verbinden", style = MaterialTheme.typography.titleLarge)
+                }
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "1. OBD-Adapter in die Buchse stecken, Zündung an.\n" +
@@ -123,7 +152,11 @@ fun ConnectScreen(vm: AppViewModel) {
             }
 
             SectionCard {
-                Text("Demo-Modus", style = MaterialTheme.typography.titleLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBadge(Icons.Filled.PlayArrow, StatusColors.Yellow)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Demo-Modus", style = MaterialTheme.typography.titleLarge)
+                }
                 Text(
                     "Simuliertes Hybridfahrzeug mit Adapter – alle Funktionen ausprobieren, ohne Auto. " +
                         "Klar als DEMO gekennzeichnet.",

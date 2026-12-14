@@ -2,6 +2,13 @@ package de.aze.obd.app.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -51,12 +58,12 @@ fun BigButton(
 ) {
     val m = modifier.fillMaxWidth().heightIn(min = 64.dp)
     if (outlined) {
-        OutlinedButton(onClick = onClick, modifier = m, enabled = enabled, shape = RoundedCornerShape(16.dp)) {
+        OutlinedButton(onClick = onClick, modifier = m, enabled = enabled, shape = RoundedCornerShape(18.dp)) {
             Text(text, style = MaterialTheme.typography.labelLarge)
         }
     } else {
         Button(
-            onClick = onClick, modifier = m, enabled = enabled, shape = RoundedCornerShape(16.dp),
+            onClick = onClick, modifier = m, enabled = enabled, shape = RoundedCornerShape(18.dp),
             colors = ButtonDefaults.buttonColors(containerColor = color),
         ) {
             Text(text, style = MaterialTheme.typography.labelLarge)
@@ -66,14 +73,64 @@ fun BigButton(
 
 @Composable
 fun SectionCard(modifier: Modifier = Modifier, accent: Color? = null, content: @Composable () -> Unit) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(CardBrush)
+            .border(1.dp, CardBorder, RoundedCornerShape(22.dp)),
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
-            if (accent != null) Box(Modifier.width(6.dp).fillMaxHeight().background(accent))
-            Column(Modifier.padding(16.dp)) { content() }
+            if (accent != null) Box(Modifier.width(5.dp).fillMaxHeight().background(accent))
+            Column(Modifier.padding(18.dp)) { content() }
+        }
+    }
+}
+
+/** Rundes Symbol mit farbigem Hintergrund. */
+@Composable
+fun IconBadge(icon: ImageVector, color: Color, size: Dp = 44.dp) {
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(size / 3)).background(color.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(size * 0.55f))
+    }
+}
+
+/** Überschrift eines Abschnitts. */
+@Composable
+fun SectionHeader(title: String, subtitle: String? = null) {
+    Column(Modifier.padding(top = 6.dp, bottom = 2.dp)) {
+        Text(title.uppercase(), style = MaterialTheme.typography.labelSmall, color = Accent)
+        subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+    }
+}
+
+/** Große Funktionskachel mit Symbol – wie ein App-Menüpunkt. */
+@Composable
+fun FeatureTile(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    color: Color,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier
+            .clip(RoundedCornerShape(22.dp))
+            .background(CardBrush)
+            .border(1.dp, CardBorder, RoundedCornerShape(22.dp))
+            .clickable(onClick = onClick)
+            .heightIn(min = 128.dp)
+            .padding(16.dp),
+    ) {
+        Column {
+            IconBadge(icon, color)
+            Spacer(Modifier.height(12.dp))
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(subtitle, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
         }
     }
 }
@@ -110,7 +167,7 @@ fun ButtonRow(content: @Composable RowScope.() -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), content = content)
 }
 
-/** Verlaufsdiagramm. */
+/** Verlaufsdiagramm mit Verlaufsfüllung. */
 @Composable
 fun LineChart(
     points: List<Pair<Long, Double>>,
@@ -119,6 +176,7 @@ fun LineChart(
     minY: Double? = null,
     maxY: Double? = null,
     strokeWidth: Float = 5f,
+    grid: Boolean = true,
 ) {
     Canvas(modifier) {
         if (points.size < 2) return@Canvas
@@ -128,18 +186,30 @@ fun LineChart(
         var lo = minY ?: points.minOf { it.second }
         var hi = maxY ?: points.maxOf { it.second }
         if (hi - lo < 1e-6) { lo -= 1.0; hi += 1.0 }
-        // Gitterlinien
-        for (i in 0..3) {
+        val pad = (hi - lo) * 0.12
+        lo -= pad; hi += pad
+        if (grid) for (i in 0..3) {
             val y = size.height * i / 3f
-            drawLine(Color.White.copy(alpha = 0.08f), Offset(0f, y), Offset(size.width, y), 2f)
+            drawLine(Color.White.copy(alpha = 0.07f), Offset(0f, y), Offset(size.width, y), 2f)
         }
         val path = Path()
+        var lastX = 0f
+        var lastY = 0f
         points.forEachIndexed { i, (t, v) ->
             val x = (t - t0) / span * size.width
             val y = size.height - ((v - lo) / (hi - lo)).toFloat() * size.height
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            lastX = x; lastY = y
         }
+        val fill = Path().apply {
+            addPath(path)
+            lineTo(size.width, size.height)
+            lineTo(0f, size.height)
+            close()
+        }
+        drawPath(fill, Brush.verticalGradient(listOf(color.copy(alpha = 0.35f), color.copy(alpha = 0f))))
         drawPath(path, color, style = Stroke(width = strokeWidth, cap = StrokeCap.Round))
+        drawCircle(color, strokeWidth * 1.3f, Offset(lastX, lastY))
     }
 }
 
@@ -154,7 +224,10 @@ fun Gauge(value: Double?, min: Double, max: Double, modifier: Modifier = Modifie
         drawArc(Color.White.copy(alpha = 0.12f), 150f, 240f, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
         if (value != null) {
             val f = ((value - min) / (max - min)).coerceIn(0.0, 1.0).toFloat()
-            drawArc(color, 150f, 240f * f, false, topLeft, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
+            drawArc(
+                Brush.sweepGradient(listOf(Teal, color, Violet, Teal)), 150f, 240f * f, false, topLeft, arcSize,
+                style = Stroke(stroke, cap = StrokeCap.Round),
+            )
             val angle = Math.toRadians((150.0 + 240.0 * f))
             val c = Offset(size.width / 2, size.height / 2)
             val r = d / 2 * 0.72f
