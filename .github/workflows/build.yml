@@ -46,8 +46,17 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      - name: Robolectric-Laufzeit zwischenspeichern
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-4.14.1-sdk34
+
       - name: Bildschirmfotos erzeugen (Demo-Modus)
-        run: ./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*' --stacktrace
+        run: |
+          ./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*' || \
+            (echo "Zweiter Versuch (Maven Central war evtl. überlastet)"; sleep 60; \
+             ./gradlew :app:testDebugUnitTest --tests '*ScreenshotTest*' --stacktrace)
 
       - name: Bilder auf Branch „screenshots“ ablegen
         if: always()
